@@ -1,0 +1,96 @@
+@startuml Mobile Store System - Essential Activity Diagrams
+
+skinparam linetype ortho
+skinparam shadowing false
+
+' ============================================
+' ACTIVITY 1: USER LOGIN FLOW
+' ============================================
+title User Login Activity
+
+start
+
+:User opens app;
+:Enter email and password;
+:Click Login;
+
+if (Input valid?) then (no)
+  :Show error;
+  stop
+else (yes)
+endif
+
+:Authenticate with Firebase;
+:Get user role from Firestore;
+
+if (Role is "admin"?) then (yes)
+  :Navigate to AdminHome;
+  stop
+else (no)
+  :Navigate to UserPage;
+  stop
+endif
+
+' ============================================
+' ACTIVITY 2: ORDER PLACEMENT FLOW
+' ============================================
+title Order Placement Activity
+
+start
+
+:View product details;
+:Click "Buy Now";
+:Enter shipping details;
+:Click "Checkout";
+
+if (Form valid?) then (no)
+  :Show errors;
+  stop
+else (yes)
+endif
+
+if (User logged in?) then (no)
+  :Show login required;
+  stop
+else (yes)
+endif
+
+:Create order in Firestore;
+:Update product order count;
+:Show success message;
+stop
+
+' ============================================
+' ACTIVITY 3: PRODUCT BROWSING FLOW
+' ============================================
+title Product Browsing Activity
+
+start
+
+:Access products page;
+:Load products from Firestore;
+
+if (Filter selected?) then (yes)
+  :Apply filter;
+else (no)
+endif
+
+:Display products;
+
+if (User selects product?) then (yes)
+  :Navigate to product details;
+  :Increment view count;
+  :Show product details;
+  
+  if (User clicks "Buy Now"?) then (yes)
+    :Navigate to checkout;
+    stop
+  else (no)
+    :Continue browsing;
+  endif
+else (no)
+endif
+
+stop
+
+@enduml

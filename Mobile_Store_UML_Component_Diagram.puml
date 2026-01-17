@@ -1,0 +1,176 @@
+@startuml Mobile Store System - Component Diagram
+
+skinparam linetype ortho
+skinparam shadowing false
+
+' ============================================
+' MAIN APPLICATION COMPONENT
+' ============================================
+package "Mobile Store Application" {
+    component [MyApp] as MyApp {
+        interface "App Entry Point"
+    }
+}
+
+' ============================================
+' AUTHENTICATION COMPONENTS
+' ============================================
+package "Authentication Layer" {
+    component [LoginPage] as LoginPage
+    component [RegisterPage] as RegisterPage
+    component [ForgetPassword] as ForgetPassword
+}
+
+' ============================================
+' SERVICE LAYER COMPONENTS
+' ============================================
+package "Service Layer" {
+    component [DatabaseProduct] as ProductService {
+        interface "Product CRUD"
+        interface "Image Upload"
+        interface "Analytics"
+    }
+    
+    component [DatabaseOrder] as OrderService {
+        interface "Order Management"
+        interface "Order Processing"
+    }
+}
+
+' ============================================
+' USER INTERFACE COMPONENTS
+' ============================================
+package "User Interface" {
+    package "User Panel" {
+        component [UserPage] as UserPage
+        component [ProductsPage] as ProductsPage
+        component [ProductDetailPage] as ProductDetailPage
+        component [BuyNowPage] as BuyNowPage
+        component [UserOrderPage] as UserOrderPage
+    }
+    
+    package "Admin Panel" {
+        component [AdminHome] as AdminHome
+        component [AdminManageProducts] as ManageProducts
+        component [AddProducts] as AddProducts
+        component [ViewOrderPage] as ViewOrderPage
+    }
+}
+
+' ============================================
+' UTILITY COMPONENTS
+' ============================================
+package "Utilities" {
+    component [FuzzySearch] as FuzzySearch {
+        interface "Search Algorithm"
+    }
+}
+
+' ============================================
+' EXTERNAL COMPONENTS (FIREBASE)
+' ============================================
+package "Firebase Services" #LightBlue {
+    component [FirebaseAuth] as FirebaseAuth {
+        interface "Authentication API"
+    }
+    
+    component [FirebaseFirestore] as Firestore {
+        interface "Database API"
+    }
+    
+    component [FirebaseStorage] as Storage {
+        interface "Storage API"
+    }
+}
+
+' ============================================
+' FLUTTER FRAMEWORK
+' ============================================
+package "Flutter Framework" #LightGreen {
+    component [Flutter SDK] as Flutter {
+        interface "UI Framework"
+        interface "State Management"
+    }
+}
+
+' ============================================
+' COMPONENT DEPENDENCIES
+' ============================================
+
+' Application Flow
+MyApp --> LoginPage : uses
+MyApp --> RegisterPage : uses
+
+' Authentication Flow
+LoginPage --> RegisterPage : navigates to
+LoginPage --> AdminHome : navigates to (admin)
+LoginPage --> UserPage : navigates to (user)
+
+' User Panel Dependencies
+UserPage --> ProductsPage : contains
+UserPage --> UserOrderPage : navigates to
+ProductsPage --> ProductDetailPage : navigates to
+ProductsPage --> ProductService : uses
+ProductDetailPage --> BuyNowPage : navigates to
+ProductDetailPage --> ProductService : uses
+ProductDetailPage --> FuzzySearch : uses
+BuyNowPage --> OrderService : uses
+UserOrderPage --> OrderService : uses
+
+' Admin Panel Dependencies
+AdminHome --> ManageProducts : navigates to
+AdminHome --> ViewOrderPage : navigates to
+ManageProducts --> AddProducts : navigates to
+AddProducts --> ProductService : uses
+ViewOrderPage --> OrderService : uses
+
+' Service Layer Dependencies
+ProductService --> Firestore : uses
+ProductService --> Storage : uses
+OrderService --> Firestore : uses
+
+' Authentication Dependencies
+LoginPage --> FirebaseAuth : uses
+LoginPage --> Firestore : uses
+RegisterPage --> FirebaseAuth : uses
+RegisterPage --> Firestore : uses
+
+' Framework Dependencies
+LoginPage ..> Flutter : built with
+UserPage ..> Flutter : built with
+AdminHome ..> Flutter : built with
+ProductsPage ..> Flutter : built with
+ProductDetailPage ..> Flutter : built with
+BuyNowPage ..> Flutter : built with
+
+' ============================================
+' NOTES
+' ============================================
+note right of ProductService
+  **Product Service**
+  - Manages product data
+  - Handles image uploads
+  - Tracks views/orders
+end note
+
+note right of OrderService
+  **Order Service**
+  - Creates orders
+  - Updates order status
+  - Manages order data
+end note
+
+note bottom of FirebaseAuth
+  **External Service**
+  - User authentication
+  - Session management
+end note
+
+note bottom of Firestore
+  **External Service**
+  - NoSQL database
+  - Real-time updates
+  - Data persistence
+end note
+
+@enduml

@@ -1,0 +1,2 @@
+E:/Mobile_Store-main/android/app/.cxx/Debug/274m5t2p/x86/CMakeFiles/edit_cache.dir
+E:/Mobile_Store-main/android/app/.cxx/Debug/274m5t2p/x86/CMakeFiles/rebuild_cache.dir
